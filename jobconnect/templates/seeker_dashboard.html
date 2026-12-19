@@ -1,0 +1,44 @@
+{% extends "dash_base.html" %}
+{% from "_macros.html" import job_card, logo, status_badge, empty with context %}
+{% block title %}Dashboard{% endblock %}
+{% block dash_title %}Hello, {{ current_user.name.split()[0] }} 👋{% endblock %}
+{% block dash_actions %}<a class="btn btn-accent" href="{{ url_for('jobs.browse') }}"><i class="fa-solid fa-magnifying-glass me-2"></i>Find jobs</a>{% endblock %}
+{% block dash_content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-ico g1"><i class="fa-solid fa-paper-plane"></i></div><div><div class="v">{{ stats.applied }}</div><div class="l">Applications</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-ico g2"><i class="fa-solid fa-list-check"></i></div><div><div class="v">{{ stats.shortlisted }}</div><div class="l">Shortlisted</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-ico g3"><i class="fa-solid fa-circle-check"></i></div><div><div class="v">{{ stats.accepted }}</div><div class="l">Accepted</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-ico g4"><i class="fa-solid fa-bookmark"></i></div><div><div class="v">{{ stats.saved }}</div><div class="l">Saved jobs</div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="card-jc mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Recent applications</h5><a href="{{ url_for('seeker.applications') }}" class="small fw-semibold">View all</a></div>
+      {% if recent %}
+      <div class="table-responsive"><table class="table table-jc">
+        <thead><tr><th>Job</th><th>Applied</th><th>Status</th></tr></thead>
+        <tbody>{% for a in recent %}<tr>
+          <td><div class="d-flex align-items-center gap-2">{{ logo(a.job.company, 36) }}<div><a class="fw-semibold" href="{{ url_for('jobs.details', job_id=a.job.id) }}">{{ a.job.title }}</a><div class="meta">{{ a.job.company.name }}</div></div></div></td>
+          <td class="meta">{{ a.applied_at|timeago }}</td><td>{{ status_badge(a.status) }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}{{ empty('fa-file-circle-plus','No applications yet','Find a job you like and apply in a few clicks.', url_for('jobs.browse'), 'Browse jobs') }}{% endif %}
+    </div>
+    <h5 class="mb-3">Recommended for you</h5>
+    <div class="row g-3">{% for j in recommended %}<div class="col-md-6">{{ job_card(j, saved_ids) }}</div>{% endfor %}</div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card-jc">
+      <h5>Profile strength</h5>
+      <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Completeness</span><b>{{ p.completeness }}%</b></div>
+      <div class="progress mb-3"><div class="progress-bar" style="width:{{ p.completeness }}%"></div></div>
+      <ul class="list-unstyled small text-muted mb-3">
+        <li class="mb-1"><i class="fa-solid {{ 'fa-circle-check text-success' if p.resume_filename else 'fa-circle-xmark text-danger' }} me-2"></i>Resume uploaded</li>
+        <li class="mb-1"><i class="fa-solid {{ 'fa-circle-check text-success' if p.profile_picture else 'fa-circle-xmark text-danger' }} me-2"></i>Profile picture</li>
+        <li class="mb-1"><i class="fa-solid {{ 'fa-circle-check text-success' if p.skills else 'fa-circle-xmark text-danger' }} me-2"></i>Skills added</li>
+        <li><i class="fa-solid {{ 'fa-circle-check text-success' if p.bio else 'fa-circle-xmark text-danger' }} me-2"></i>About me</li>
+      </ul>
+      <a class="btn btn-outline-accent w-100" href="{{ url_for('seeker.profile') }}">Complete profile</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

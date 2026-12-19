@@ -1,0 +1,34 @@
+{% extends "dash_base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block dash_title %}Admin Overview{% endblock %}
+{% block dash_content %}
+<div class="row g-3 mb-4">
+  {% for ic, g, v, l in [('fa-users','g1',stats.users,'Registered users'),('fa-building','g2',stats.employers,'Employers'),('fa-user-tie','g3',stats.seekers,'Job seekers'),('fa-briefcase','g4',stats.jobs,'Job listings'),('fa-file-lines','g5',stats.applications,'Applications'),('fa-city','g6',stats.companies,'Companies')] %}
+  <div class="col-sm-6 col-xl-4"><div class="stat-card"><div class="stat-ico {{ g }}"><i class="fa-solid {{ ic }}"></i></div><div><div class="v">{{ v }}</div><div class="l">{{ l }}</div></div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-xl-8"><div class="card-jc h-100"><h6>Applications - last 7 days</h6><div style="height:260px"><canvas id="cDaily"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-jc h-100"><h6>Users by role</h6><div style="height:260px"><canvas id="cUsers"></canvas></div></div></div>
+  <div class="col-xl-8"><div class="card-jc h-100"><h6>Jobs by category</h6><div style="height:300px"><canvas id="cCat"></canvas></div></div></div>
+  <div class="col-xl-4"><div class="card-jc h-100"><h6>Application status</h6><div style="height:300px"><canvas id="cStatus"></canvas></div></div></div>
+</div>
+<div class="card-jc">
+  <h5 class="mb-2">Recent activity</h5>
+  {% for a in activities %}<div class="activity"><div class="ai"><i class="fa-solid {{ a.icon or 'fa-circle-info' }}"></i></div><div class="flex-grow-1">{{ a.message }}<div class="meta">{{ a.created_at|timeago }}</div></div></div>
+  {% else %}<p class="text-muted mb-0">No activity yet.</p>{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const D = {{ charts|tojson }};
+const pal = ['#6c47ff','#0f1d4f','#12a36b','#e69a0b','#e5484d','#0ea5c6','#8b6bff','#2b3d9a','#37c98f','#f5c04a'];
+Chart.defaults.font.family = "Inter, sans-serif";
+const opts = {responsive:true, maintainAspectRatio:false};
+new Chart(cDaily, {type:'line', data:{labels:D.daily.labels, datasets:[{label:'Applications', data:D.daily.values, borderColor:'#6c47ff', backgroundColor:'rgba(108,71,255,.12)', fill:true, tension:.4, pointRadius:4}]}, options:{...opts, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{precision:0}}}}});
+new Chart(cUsers, {type:'doughnut', data:{labels:D.users.labels, datasets:[{data:D.users.values, backgroundColor:pal, borderWidth:0}]}, options:{...opts, cutout:'65%', plugins:{legend:{position:'bottom'}}}});
+new Chart(cCat, {type:'bar', data:{labels:D.categories.labels, datasets:[{label:'Jobs', data:D.categories.values, backgroundColor:'#6c47ff', borderRadius:8}]}, options:{...opts, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{precision:0}}, x:{ticks:{maxRotation:40}}}}});
+new Chart(cStatus, {type:'doughnut', data:{labels:D.status.labels, datasets:[{data:D.status.values, backgroundColor:['#e69a0b','#2750d6','#e5484d','#12a36b'], borderWidth:0}]}, options:{...opts, cutout:'65%', plugins:{legend:{position:'bottom'}}}});
+</script>
+{% endblock %}

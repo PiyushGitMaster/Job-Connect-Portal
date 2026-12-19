@@ -1,0 +1,23 @@
+{% extends "dash_base.html" %}
+{% block title %}{{ 'Edit job' if job else 'Post a Job' }}{% endblock %}
+{% block dash_title %}{{ 'Edit job' if job else 'Post a Job' }}{% endblock %}
+{% block dash_content %}
+<form method="post" class="card-jc">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-3">
+    <div class="col-md-8"><label class="form-label">Job title *</label><input class="form-control" name="title" required maxlength="150" value="{{ form.get('title', job.title if job else '') }}"></div>
+    <div class="col-md-4"><label class="form-label">Job type *</label><select class="form-select" name="job_type" required>
+      {% set cur = form.get('job_type', job.job_type if job else '') %}{% for t in JOB_TYPES %}<option {{ 'selected' if cur == t }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label">Category *</label><select class="form-select" name="category" required>
+      {% set curc = form.get('category', job.category if job else '') %}{% for c in CATEGORIES %}<option {{ 'selected' if curc == c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label">Location *</label><input class="form-control" name="location" required maxlength="120" placeholder="City, Country or Remote" value="{{ form.get('location', job.location if job else '') }}"></div>
+    <div class="col-md-4"><label class="form-label">Min salary ({{ CURRENCY }}/year)</label><input class="form-control" type="number" min="0" name="salary_min" value="{{ form.get('salary_min', job.salary_min if job and job.salary_min else '') }}"></div>
+    <div class="col-md-4"><label class="form-label">Max salary ({{ CURRENCY }}/year)</label><input class="form-control" type="number" min="0" name="salary_max" value="{{ form.get('salary_max', job.salary_max if job and job.salary_max else '') }}"></div>
+    <div class="col-md-4"><label class="form-label">Application deadline</label><input class="form-control" type="date" name="deadline" value="{{ form.get('deadline', job.deadline.isoformat() if job and job.deadline else '') }}"></div>
+    <div class="col-12"><label class="form-label">Description *</label><textarea class="form-control" name="description" rows="6" required minlength="30">{{ form.get('description', job.description if job else '') }}</textarea></div>
+    <div class="col-12"><label class="form-label">Requirements <span class="text-muted fw-normal">(one per line)</span></label><textarea class="form-control" name="requirements" rows="5">{{ form.get('requirements', job.requirements if job and job.requirements else '') }}</textarea></div>
+    {% if job %}<div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_active" id="act" {{ 'checked' if job.is_active }}><label class="form-check-label" for="act">Job is active and accepting applications</label></div></div>{% endif %}
+    <div class="col-12 d-flex gap-2"><button class="btn btn-accent px-4" type="submit">{{ 'Save changes' if job else 'Publish job' }}</button><a class="btn btn-soft" href="{{ url_for('employer.jobs') }}">Cancel</a></div>
+  </div>
+</form>
+{% endblock %}

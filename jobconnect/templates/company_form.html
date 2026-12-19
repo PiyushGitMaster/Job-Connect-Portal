@@ -1,0 +1,28 @@
+{% extends "dash_base.html" %}
+{% from "_macros.html" import logo with context %}
+{% block title %}Company Profile{% endblock %}
+{% block dash_title %}Company Profile{% endblock %}
+{% block dash_actions %}<a class="btn btn-soft" href="{{ url_for('jobs.company', company_id=company.id) }}">View public page</a>{% endblock %}
+{% block dash_content %}
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-4">
+    <div class="col-lg-4"><div class="card-jc text-center">
+      {{ logo(company, 110) }}
+      <h5 class="mt-3">{{ company.name }}</h5>
+      <div class="text-start mt-3"><label class="form-label">Company logo</label><input class="form-control" type="file" name="logo" accept="image/png,image/jpeg,image/webp"><div class="form-text">PNG, JPG or WEBP, up to 5 MB.</div></div>
+    </div></div>
+    <div class="col-lg-8"><div class="card-jc"><div class="row g-3">
+      <div class="col-md-8"><label class="form-label">Company name *</label><input class="form-control" name="name" required value="{{ form.get('name', company.name) }}"></div>
+      <div class="col-md-4"><label class="form-label">Company size</label><select class="form-select" name="size">{% set cs = form.get('size', company.size or '') %}<option value="">Select</option>{% for s in ['1-50','51-200','201-500','501-1000','1000+'] %}<option {{ 'selected' if cs == s }}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="col-md-6"><label class="form-label">Industry</label><input class="form-control" name="industry" value="{{ form.get('industry', company.industry or '') }}"></div>
+      <div class="col-md-6"><label class="form-label">Location</label><input class="form-control" name="location" value="{{ form.get('location', company.location or '') }}"></div>
+      <div class="col-12"><label class="form-label">Website</label><input class="form-control" type="url" name="website" placeholder="https://" value="{{ form.get('website', company.website or '') }}"></div>
+      <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="5">{{ form.get('description', company.description or '') }}</textarea></div>
+      <div class="col-md-6"><label class="form-label">Your designation</label><input class="form-control" name="designation" value="{{ form.get('designation', emp.designation or '') }}"></div>
+      <div class="col-md-6"><label class="form-label">Contact phone</label><input class="form-control" name="phone" value="{{ form.get('phone', emp.phone or '') }}"></div>
+      <div class="col-12"><button class="btn btn-accent px-4" type="submit"><i class="fa-solid fa-floppy-disk me-2"></i>Save company profile</button></div>
+    </div></div></div>
+  </div>
+</form>
+{% endblock %}

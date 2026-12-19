@@ -1,0 +1,36 @@
+{% extends "dash_base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block dash_title %}My Profile{% endblock %}
+{% block dash_content %}
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card-jc text-center mb-4">
+        {% if p.profile_picture %}<img class="avatar" style="width:110px;height:110px" src="{{ url_for('main.uploaded_file', folder='avatars', filename=p.profile_picture) }}" alt="">
+        {% else %}<span class="avatar" style="width:110px;height:110px;font-size:2.2rem">{{ current_user.initials }}</span>{% endif %}
+        <h5 class="mt-3 mb-0">{{ current_user.name }}</h5><div class="text-muted small">{{ current_user.email }}</div>
+        <div class="mt-3 text-start"><label class="form-label">Profile picture</label><input class="form-control" type="file" name="profile_picture" accept="image/png,image/jpeg,image/webp"></div>
+      </div>
+      <div class="card-jc">
+        <h6>Resume (PDF)</h6>
+        {% if p.resume_filename %}<a class="btn btn-soft w-100 mb-3" target="_blank" href="{{ url_for('main.uploaded_file', folder='resumes', filename=p.resume_filename) }}"><i class="fa-solid fa-file-pdf me-2 text-danger"></i>View current resume</a>
+        {% else %}<p class="text-muted small">No resume uploaded yet.</p>{% endif %}
+        <input class="form-control" type="file" name="resume" accept="application/pdf,.pdf">
+        <div class="form-text">PDF only, up to 5 MB.</div>
+      </div>
+    </div>
+    <div class="col-lg-8"><div class="card-jc"><div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Full name</label><input class="form-control" name="name" required value="{{ form.get('name', current_user.name) }}"></div>
+      <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" value="{{ form.get('phone', p.phone or '') }}"></div>
+      <div class="col-md-6"><label class="form-label">Professional headline</label><input class="form-control" name="headline" placeholder="e.g. Full Stack Developer" value="{{ form.get('headline', p.headline or '') }}"></div>
+      <div class="col-md-6"><label class="form-label">Location</label><input class="form-control" name="location" value="{{ form.get('location', p.location or '') }}"></div>
+      <div class="col-md-6"><label class="form-label">Education</label><input class="form-control" name="education" value="{{ form.get('education', p.education or '') }}"></div>
+      <div class="col-md-6"><label class="form-label">Years of experience</label><input class="form-control" type="number" min="0" name="experience_years" value="{{ form.get('experience_years', p.experience_years or 0) }}"></div>
+      <div class="col-12"><label class="form-label">Skills <span class="text-muted fw-normal">(comma separated)</span></label><input class="form-control" name="skills" placeholder="Python, SQL, Figma" value="{{ form.get('skills', p.skills or '') }}"></div>
+      <div class="col-12"><label class="form-label">About me</label><textarea class="form-control" name="bio" rows="5">{{ form.get('bio', p.bio or '') }}</textarea></div>
+      <div class="col-12"><button class="btn btn-accent px-4" type="submit"><i class="fa-solid fa-floppy-disk me-2"></i>Save profile</button></div>
+    </div></div></div>
+  </div>
+</form>
+{% endblock %}

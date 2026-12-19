@@ -1,0 +1,59 @@
+{% macro logo(company, size=48) %}
+{%- if company.logo -%}
+<img class="co-logo" style="width:{{ size }}px;height:{{ size }}px" src="{{ url_for('main.uploaded_file', folder='logos', filename=company.logo) }}" alt="{{ company.name }}">
+{%- else -%}
+<div class="co-logo co-initial" style="width:{{ size }}px;height:{{ size }}px;font-size:{{ (size * 0.42)|round|int }}px">{{ company.name[:1]|upper }}</div>
+{%- endif -%}
+{% endmacro %}
+
+{% macro status_badge(status) %}<span class="badge-status status-{{ status|lower }}">{{ status }}</span>{% endmacro %}
+
+{% macro job_card(job, saved_ids=(), remove_on_unsave=false) %}
+<div class="job-card h-100">
+  <div class="d-flex gap-3 align-items-start">
+    <a href="{{ url_for('jobs.company', company_id=job.company.id) }}">{{ logo(job.company, 50) }}</a>
+    <div class="flex-grow-1 min-w-0">
+      <a class="job-title" href="{{ url_for('jobs.details', job_id=job.id) }}">{{ job.title }}</a>
+      <a class="meta" href="{{ url_for('jobs.company', company_id=job.company.id) }}">{{ job.company.name }}</a>
+    </div>
+    {% if current_user.is_authenticated and current_user.is_seeker %}
+    <form method="post" action="{{ url_for('jobs.toggle_save', job_id=job.id) }}" class="save-form" {% if remove_on_unsave %}data-remove-card="1"{% endif %}>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn-icon {{ 'saved' if job.id in saved_ids }}" title="Save job" type="submit"><i class="{{ 'fa-solid' if job.id in saved_ids else 'fa-regular' }} fa-bookmark"></i></button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <span class="tag"><i class="fa-solid fa-location-dot"></i>{{ job.location }}</span>
+    <span class="tag purple">{{ job.job_type }}</span>
+    <span class="tag">{{ job.category }}</span>
+  </div>
+  <div class="mt-auto d-flex justify-content-between align-items-center">
+    <div><div class="fw-bold text-success small">{{ job|salary }}</div><div class="meta">{{ job.created_at|timeago }}</div></div>
+    <a class="btn btn-sm btn-outline-accent" href="{{ url_for('jobs.details', job_id=job.id) }}">View</a>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro empty(icon, title, text, url=none, label=none) %}
+<div class="empty">
+  <div class="ico"><i class="fa-solid {{ icon }}"></i></div>
+  <h5>{{ title }}</h5>
+  <p class="text-muted mb-3">{{ text }}</p>
+  {% if url %}<a class="btn btn-accent" href="{{ url }}">{{ label }}</a>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro pager(p, endpoint, args) %}
+{% if p.pages > 1 %}
+<nav class="mt-4"><ul class="pagination justify-content-center flex-wrap">
+  <li class="page-item {{ 'disabled' if not p.has_prev }}"><a class="page-link" href="{{ url_for(endpoint, page=p.prev_num or 1, **args) }}"><i class="fa-solid fa-chevron-left"></i></a></li>
+  {% for n in range(1, p.pages + 1) %}
+  <li class="page-item {{ 'active' if n == p.page }}"><a class="page-link" href="{{ url_for(endpoint, page=n, **args) }}">{{ n }}</a></li>
+  {% endfor %}
+  <li class="page-item {{ 'disabled' if not p.has_next }}"><a class="page-link" href="{{ url_for(endpoint, page=p.next_num or p.pages, **args) }}"><i class="fa-solid fa-chevron-right"></i></a></li>
+</ul></nav>
+{% endif %}
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}

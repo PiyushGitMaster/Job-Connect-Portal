@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "_macros.html" import job_card, logo, empty with context %}
+{% block title %}Find Your Dream Job{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <span class="hero-pill"><i class="fa-solid fa-bolt me-2"></i>{{ stats.jobs }} live jobs from {{ stats.companies }} companies</span>
+        <h1>Find Your Dream Job. <em>Build Your Future.</em></h1>
+        <p class="lead mt-3">JobConnect brings job seekers and top employers together. Search thousands of opportunities, apply in minutes and track every application in one place.</p>
+        <form class="hero-search" action="{{ url_for('jobs.browse') }}" method="get">
+          <div class="field"><i class="fa-solid fa-magnifying-glass"></i><input name="q" placeholder="Job title, keywords or company" aria-label="Job title"></div>
+          <div class="field"><i class="fa-solid fa-location-dot"></i><input name="location" placeholder="City or country" aria-label="Location"></div>
+          <button class="btn btn-accent px-4" type="submit">Search Jobs</button>
+        </form>
+        <div class="chips mt-3"><span class="small me-1" style="color:#bcc3ee">Popular:</span>
+          {% for c in ['Python','Designer','Analyst','Remote','Intern'] %}<a href="{{ url_for('jobs.browse', q=c) }}">{{ c }}</a>{% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="hero-visual">
+          <div class="float-card" style="top:10px;left:20px"><div class="ico"><i class="fa-solid fa-code"></i></div><div><div class="fw-bold">Senior Python Dev</div><div class="small text-muted">TechNova &middot; Remote</div></div></div>
+          <div class="float-card b" style="top:130px;right:0"><div class="ico" style="background:linear-gradient(135deg,#12a36b,#37c98f)"><i class="fa-solid fa-check"></i></div><div><div class="fw-bold">Application shortlisted</div><div class="small text-muted">Just now</div></div></div>
+          <div class="float-card c" style="bottom:10px;left:50px"><div class="ico" style="background:linear-gradient(135deg,#0f1d4f,#2b3d9a)"><i class="fa-solid fa-palette"></i></div><div><div class="fw-bold">Product Designer</div><div class="small text-muted">PixelForge &middot; London</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+      <div><h2 class="section-title">Featured Jobs</h2><p class="section-sub mb-0">Hand-picked opportunities from leading employers.</p></div>
+      <a class="btn btn-outline-accent" href="{{ url_for('jobs.browse') }}">View all jobs <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for job in featured %}<div class="col-md-6 col-lg-4">{{ job_card(job, saved_ids) }}</div>
+      {% else %}<div class="col-12">{{ empty('fa-briefcase','No jobs yet','Check back soon for new opportunities.') }}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="text-center mb-4"><h2 class="section-title">Popular Job Categories</h2><p class="section-sub mx-auto">Explore roles across the most in-demand industries.</p></div>
+    <div class="row g-3">
+      {% for cat in CATEGORIES %}
+      <div class="col-6 col-md-4 col-lg-3 col-xl">
+        <a class="cat-card" href="{{ url_for('jobs.browse', category=cat) }}">
+          <div class="cat-ico"><i class="fa-solid {{ CATEGORY_ICONS[cat] }}"></i></div>
+          <div class="fw-bold small">{{ cat }}</div>
+          <div class="meta">{{ counts.get(cat, 0) }} open position{{ '' if counts.get(cat, 0) == 1 else 's' }}</div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-4"><h2 class="section-title">Top Companies Hiring</h2><p class="section-sub mx-auto">Join teams that are growing right now.</p></div>
+    <div class="row g-4">
+      {% for c in companies %}
+      <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('jobs.company', company_id=c.id) }}" class="card-jc d-flex gap-3 align-items-center h-100 text-decoration-none" style="transition:.25s" onmouseover="this.style.boxShadow='var(--shadow-h)'" onmouseout="this.style.boxShadow=''">
+          {{ logo(c, 60) }}
+          <div class="min-w-0"><div class="fw-bold text-dark text-truncate">{{ c.name }}</div>
+            <div class="meta"><i class="fa-solid fa-location-dot me-1"></i>{{ c.location or '—' }}</div>
+            <span class="tag purple mt-1">{{ c.active_jobs_count }} open job{{ '' if c.active_jobs_count == 1 else 's' }}</span></div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="stat-band"><div class="row text-center g-4">
+      <div class="col-6 col-md-3"><div class="num counter" data-target="{{ stats.jobs }}">0</div><div class="lbl">Active Jobs</div></div>
+      <div class="col-6 col-md-3"><div class="num counter" data-target="{{ stats.companies }}">0</div><div class="lbl">Companies</div></div>
+      <div class="col-6 col-md-3"><div class="num counter" data-target="{{ stats.seekers }}">0</div><div class="lbl">Job Seekers</div></div>
+      <div class="col-6 col-md-3"><div class="num counter" data-target="{{ stats.applications }}">0</div><div class="lbl">Applications</div></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="text-center mb-5"><h2 class="section-title">How It Works</h2><p class="section-sub mx-auto">Land your next role in three simple steps.</p></div>
+    <div class="row g-4">
+      <div class="col-md-4"><div class="step"><div class="n"><i class="fa-solid fa-user-plus"></i></div><h5>1. Create your profile</h5><p class="text-muted">Sign up free, add your skills and upload your resume.</p></div></div>
+      <div class="col-md-4"><div class="step"><div class="n"><i class="fa-solid fa-magnifying-glass"></i></div><h5>2. Search &amp; apply</h5><p class="text-muted">Filter by category, location and salary, then apply with one form.</p></div></div>
+      <div class="col-md-4"><div class="step"><div class="n"><i class="fa-solid fa-handshake"></i></div><h5>3. Get hired</h5><p class="text-muted">Track your application status as employers shortlist and respond.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div><h2>Hiring? Reach the right talent faster.</h2><p class="mb-0" style="color:#e2dcff">Post jobs, review applicants and manage hiring from one dashboard.</p></div>
+      <a class="btn btn-light btn-lg fw-bold text-dark" href="{{ url_for('auth.register', role='employer') }}">Post a Job <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

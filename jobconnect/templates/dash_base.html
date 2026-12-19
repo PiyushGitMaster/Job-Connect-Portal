@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body_class %}dash-body{% endblock %}
+{% block content %}
+{% set ep = request.endpoint or '' %}
+{% if current_user.is_seeker %}
+  {% set links = [('seeker.dashboard','fa-gauge','Dashboard'),('seeker.applications','fa-file-lines','My Applications'),('seeker.saved','fa-bookmark','Saved Jobs'),('seeker.profile','fa-user','My Profile'),('jobs.browse','fa-magnifying-glass','Browse Jobs')] %}
+  {% set badge = 'Job Seeker' %}
+{% elif current_user.is_employer %}
+  {% set links = [('employer.dashboard','fa-gauge','Dashboard'),('employer.jobs','fa-briefcase','My Jobs'),('employer.post_job','fa-circle-plus','Post a Job'),('employer.applications','fa-users','Applications'),('employer.company','fa-building','Company Profile'),('jobs.browse','fa-magnifying-glass','Browse Jobs')] %}
+  {% set badge = 'Employer' %}
+{% else %}
+  {% set links = [('admin.dashboard','fa-chart-pie','Overview'),('admin.users','fa-users','Users'),('admin.jobs','fa-briefcase','Job Listings'),('admin.companies','fa-building','Companies'),('admin.messages','fa-envelope','Messages')] %}
+  {% set badge = 'Administrator' %}
+{% endif %}
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<div class="dash-wrap">
+  <aside class="dash-sidebar" id="sidebar">
+    <div class="side-user">
+      {% if current_user.avatar %}<img class="avatar" src="{{ url_for('main.uploaded_file', folder='avatars', filename=current_user.avatar) }}" alt="">
+      {% else %}<span class="avatar">{{ current_user.initials }}</span>{% endif %}
+      <div class="fw-bold text-truncate">{{ current_user.name }}</div>
+      <span class="tag purple mt-1">{{ badge }}</span>
+    </div>
+    {% for endpoint, icon, label in links %}
+    <a class="side-link {{ 'active' if ep == endpoint }}" href="{{ url_for(endpoint) }}"><i class="fa-solid {{ icon }}"></i>{{ label }}</a>
+    {% endfor %}
+    <hr>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="side-link w-100 border-0 bg-transparent text-danger"><i class="fa-solid fa-right-from-bracket text-danger"></i>Logout</button>
+    </form>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-header">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-soft d-lg-none sidebar-toggle" type="button" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+        <h1>{% block dash_title %}{% endblock %}</h1>
+      </div>
+      <div>{% block dash_actions %}{% endblock %}</div>
+    </div>
+    {% block dash_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}

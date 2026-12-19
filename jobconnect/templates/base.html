@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}JobConnect{% endblock %} | JobConnect</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  <style>
+    /* ---- Grid Scan animated background ---- */
+    #bg-grid{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+    body{background:#fff}
+    .section{background:transparent}
+    .section.alt{background:rgba(245,246,252,.6)}
+    .auth-wrap{background:transparent}
+    .dash-body{background:#f6f7fb}
+    .hero{background:radial-gradient(900px 400px at 85% 10%,rgba(139,107,255,.35),transparent 60%),linear-gradient(135deg,rgba(15,29,79,.86) 0%,rgba(27,42,107,.82) 60%,rgba(58,42,154,.8) 100%)}
+    .page-head{background:linear-gradient(135deg,rgba(15,29,79,.9),rgba(27,42,107,.86))}
+  </style>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<canvas id="bg-grid" aria-hidden="true"></canvas>
+<div id="page-loader"><div class="spinner-ring"></div></div>
+
+<nav class="navbar navbar-expand-lg navbar-jc sticky-top">
+  <div class="container">
+    <a class="navbar-brand brand" href="{{ url_for('main.index') }}"><span class="brand-mark"><i class="fa-solid fa-briefcase"></i></span>Job<span>Connect</span></a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><i class="fa-solid fa-bars"></i></button>
+    <div class="collapse navbar-collapse" id="nav">
+      {% set ep = request.endpoint or '' %}
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'main.index' }}" href="{{ url_for('main.index') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep in ('jobs.browse','jobs.details') }}" href="{{ url_for('jobs.browse') }}">Browse Jobs</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'main.about' }}" href="{{ url_for('main.about') }}">About Us</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'main.contact' }}" href="{{ url_for('main.contact') }}">Contact Us</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+      {% if current_user.is_authenticated %}
+        <div class="dropdown">
+          <a class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            {% if current_user.avatar %}<img class="avatar" src="{{ url_for('main.uploaded_file', folder='avatars', filename=current_user.avatar) }}" alt="">
+            {% else %}<span class="avatar">{{ current_user.initials }}</span>{% endif %}
+            <span class="fw-semibold text-dark">{{ current_user.name.split()[0] }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{{ url_for(current_user.role ~ '.dashboard') }}"><i class="fa-solid fa-gauge me-2 text-muted"></i>Dashboard</a></li>
+            {% if current_user.is_seeker %}
+            <li><a class="dropdown-item" href="{{ url_for('seeker.profile') }}"><i class="fa-solid fa-user me-2 text-muted"></i>My Profile</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('seeker.applications') }}"><i class="fa-solid fa-file-lines me-2 text-muted"></i>My Applications</a></li>
+            {% elif current_user.is_employer %}
+            <li><a class="dropdown-item" href="{{ url_for('employer.company') }}"><i class="fa-solid fa-building me-2 text-muted"></i>Company Profile</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('employer.post_job') }}"><i class="fa-solid fa-plus me-2 text-muted"></i>Post a Job</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button></form></li>
+          </ul>
+        </div>
+      {% else %}
+        <a class="btn btn-soft" href="{{ url_for('auth.login') }}">Log in</a>
+        <a class="btn btn-accent" href="{{ url_for('auth.register') }}">Sign up</a>
+      {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+<footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a class="brand mb-3" href="{{ url_for('main.index') }}" style="color:#fff!important"><span class="brand-mark"><i class="fa-solid fa-briefcase"></i></span>Job<span>Connect</span></a>
+        <p>Connecting Talent with Opportunities. Discover roles you love or hire the people who will build your company.</p>
+        <div class="social mt-3">
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="https://www.facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://www.instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2"><h6>Job Seekers</h6>
+        <a href="{{ url_for('jobs.browse') }}">Browse Jobs</a>
+        <a href="{{ url_for('auth.register') }}">Create Account</a>
+        <a href="{{ url_for('auth.login') }}">Log in</a></div>
+      <div class="col-6 col-lg-2"><h6>Employers</h6>
+        <a href="{{ url_for('auth.register', role='employer') }}">Post a Job</a>
+        <a href="{{ url_for('auth.login') }}">Employer Login</a></div>
+      <div class="col-6 col-lg-2"><h6>Company</h6>
+        <a href="{{ url_for('main.about') }}">About Us</a>
+        <a href="{{ url_for('main.contact') }}">Contact Us</a></div>
+      <div class="col-6 col-lg-2"><h6>Categories</h6>
+        {% for c in CATEGORIES[:4] %}<a href="{{ url_for('jobs.browse', category=c) }}">{{ c }}</a>{% endfor %}</div>
+    </div>
+    <hr class="my-4">
+    <div class="d-flex flex-wrap justify-content-between small"><span>&copy; {{ current_year }} JobConnect. All rights reserved.</span><span>Made with <i class="fa-solid fa-heart" style="color:#ff6b8b"></i> for talent everywhere</span></div>
+  </div>
+</footer>
+{% endblock %}
+
+<div class="toast-wrap" id="toast-wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+    {% set c = cat if cat in ('success','danger','warning','info') else 'info' %}
+    <div class="toast toast-jc {{ c }}" role="alert"><div class="toast-body">
+      <i class="fa-solid {{ {'success':'fa-circle-check','danger':'fa-circle-xmark','warning':'fa-triangle-exclamation','info':'fa-circle-info'}[c] }}"></i>
+      <span class="flex-grow-1">{{ msg }}</span><button type="button" class="btn-close" data-bs-dismiss="toast"></button></div></div>
+  {% endfor %}{% endwith %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+/* Grid Scan background (pingpong scan) - plain canvas, no libraries */
+(function () {
+  var c = document.getElementById('bg-grid'); if (!c) return;
+  var x = c.getContext('2d'), w, h, dpr, cell = 48, band, t0 = performance.now();
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var P = '108,71,255';
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; band = h * 0.3;
+    c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); draw(performance.now());
+  }
+  function draw(now) {
+    var period = 5, ph = reduce ? 0.4 : ((now - t0) / 1000 % (period * 2)) / period;
+    var p = ph < 1 ? ph : 2 - ph, e = 0.5 - 0.5 * Math.cos(p * Math.PI), sy = e * h, gy, gx, d, a;
+    x.clearRect(0, 0, w, h); x.lineWidth = 1;
+    for (gy = 0; gy <= h; gy += cell) {                       // horizontal lines
+      d = Math.abs(gy - sy); a = 0.07 + 0.5 * Math.max(0, 1 - d / band);
+      x.strokeStyle = 'rgba(' + P + ',' + a + ')'; x.beginPath(); x.moveTo(0, gy + .5); x.lineTo(w, gy + .5); x.stroke();
+    }
+    var g = x.createLinearGradient(0, sy - band, 0, sy + band);  // vertical lines glow near scan
+    g.addColorStop(0, 'rgba(' + P + ',0.07)'); g.addColorStop(0.5, 'rgba(' + P + ',0.55)'); g.addColorStop(1, 'rgba(' + P + ',0.07)');
+    x.strokeStyle = g;
+    for (gx = 0; gx <= w; gx += cell) { x.beginPath(); x.moveTo(gx + .5, 0); x.lineTo(gx + .5, h); x.stroke(); }
+    for (gx = 0; gx <= w; gx += cell) for (gy = 0; gy <= h; gy += cell) {   // glowing intersections
+      d = Math.abs(gy - sy); if (d > band) continue;
+      x.fillStyle = 'rgba(' + P + ',' + (0.75 * (1 - d / band)) + ')'; x.fillRect(gx - 1.5, gy - 1.5, 3, 3);
+    }
+    var s = x.createLinearGradient(0, sy - band * 0.5, 0, sy + band * 0.5);  // scan beam
+    s.addColorStop(0, 'rgba(' + P + ',0)'); s.addColorStop(0.5, 'rgba(139,107,255,0.22)'); s.addColorStop(1, 'rgba(' + P + ',0)');
+    x.fillStyle = s; x.fillRect(0, sy - band * 0.5, w, band);
+    x.fillStyle = 'rgba(139,107,255,0.9)'; x.fillRect(0, sy - 1, w, 2);
+  }
+  function loop(now) { draw(now); if (!document.hidden) requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !reduce) requestAnimationFrame(loop); });
+  addEventListener('resize', resize); resize(); if (!reduce) requestAnimationFrame(loop);
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

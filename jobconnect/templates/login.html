@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="container"><div class="row justify-content-center"><div class="col-xl-9">
+  <div class="auth-card"><div class="row g-0">
+    <div class="col-md-5 d-none d-md-block"><div class="auth-side">
+      <h2>Welcome back</h2><p style="color:#d9d2ff">Log in to continue your journey.</p>
+      <ul class="p-0 mt-4"><li><i class="fa-solid fa-circle-check"></i>Track your applications</li><li><i class="fa-solid fa-circle-check"></i>Save jobs you love</li><li><i class="fa-solid fa-circle-check"></i>Manage hiring in one place</li></ul>
+    </div></div>
+    <div class="col-md-7"><div class="p-4 p-md-5">
+      <h3 class="mb-1">Log in</h3><p class="text-muted mb-4">Don't have an account? <a href="{{ url_for('auth.register') }}">Sign up</a></p>
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+        <div class="mb-3"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required autofocus value="{{ request.form.get('email', '') }}"></div>
+        <div class="mb-3"><label class="form-label">Password</label>
+          <div class="input-group"><input class="form-control" id="pw" type="password" name="password" required style="border-right:0"><button class="btn btn-soft" type="button" data-toggle-pass="#pw" style="border:1.5px solid var(--line);border-left:0"><i class="fa-solid fa-eye"></i></button></div></div>
+        <div class="form-check mb-4"><input class="form-check-input" type="checkbox" name="remember" id="remember"><label class="form-check-label" for="remember">Remember me</label></div>
+        <button class="btn btn-accent w-100 py-2" type="submit">Log in</button>
+      </form>
+      <div class="mt-4 p-3 rounded-3 small" style="background:var(--soft)"><b>Demo logins</b><br>
+        Admin: admin@jobconnect.com / Admin@123<br>Employer: employer@jobconnect.com / Employer@123<br>Seeker: seeker@jobconnect.com / Seeker@123</div>
+    </div></div>
+  </div></div>
+</div></div></div></div>
+{% endblock %}

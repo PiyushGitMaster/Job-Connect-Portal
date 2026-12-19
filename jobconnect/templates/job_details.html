@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import job_card, logo, status_badge with context %}
+{% block title %}{{ job.title }} at {{ job.company.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container">
+  <a class="small" style="color:#c4caf0" href="{{ url_for('jobs.browse') }}"><i class="fa-solid fa-arrow-left me-1"></i>Back to jobs</a>
+  <div class="d-flex gap-3 align-items-center mt-3 flex-wrap">
+    {{ logo(job.company, 70) }}
+    <div><h1 class="mb-1">{{ job.title }}</h1>
+      <p><a style="color:#e2dcff" href="{{ url_for('jobs.company', company_id=job.company.id) }}">{{ job.company.name }}</a> &middot; {{ job.location }} &middot; Posted {{ job.created_at|timeago }}</p></div>
+  </div>
+</div></div>
+<section class="section pt-4"><div class="container"><div class="row g-4">
+  <div class="col-lg-8">
+    {% if not job.is_active %}<div class="alert alert-warning">This job is currently closed to applicants.</div>{% endif %}
+    <div class="card-jc mb-4">
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <span class="tag purple">{{ job.job_type }}</span><span class="tag">{{ job.category }}</span>
+        <span class="tag"><i class="fa-solid fa-location-dot"></i>{{ job.location }}</span>
+        <span class="tag green"><i class="fa-solid fa-money-bill-wave"></i>{{ job|salary }}</span>
+        {% if job.deadline %}<span class="tag"><i class="fa-regular fa-calendar"></i>Apply by {{ job.deadline|dt }}</span>{% endif %}
+      </div>
+      <h5>Job description</h5><div class="job-desc text-muted mb-4">{{ job.description }}</div>
+      {% if job.requirements %}<h5>Requirements</h5>
+      <ul class="req-list text-muted">{% for r in job.requirements.splitlines() if r.strip() %}<li>{{ r.strip(' -•') }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% if similar %}<h5 class="mb-3">Similar jobs</h5>
+    <div class="row g-3">{% for s in similar %}<div class="col-md-6 col-xl-4">{{ job_card(s, saved_ids) }}</div>{% endfor %}</div>{% endif %}
+  </div>
+
+  <div class="col-lg-4"><div class="sticky-side">
+    <div class="card-jc mb-3">
+      {% if current_user.is_authenticated and current_user.is_seeker %}
+        {% if application %}
+          <div class="text-center py-2"><div class="cat-ico"><i class="fa-solid fa-circle-check"></i></div>
+            <h5>You've applied</h5><p class="text-muted mb-2">Applied {{ application.applied_at|dt }}</p>{{ status_badge(application.status) }}
+            <a class="btn btn-soft w-100 mt-3" href="{{ url_for('seeker.applications') }}">View my applications</a></div>
+        {% elif not job.is_active or expired %}
+          <div class="alert alert-secondary mb-0">Applications are closed for this job.</div>
+        {% else %}
+          <h5 class="mb-3">Apply for this job</h5>
+          <form method="post" action="{{ url_for('jobs.apply', job_id=job.id) }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3"><label class="form-label">Cover letter</label>
+              <textarea class="form-control" name="cover_letter" rows="6" minlength="30" required placeholder="Tell the employer why you're a great fit..."></textarea></div>
+            <div class="mb-3"><label class="form-label">Resume (PDF)</label>
+              <input class="form-control" type="file" name="resume" accept="application/pdf,.pdf" {{ '' if current_user.seeker_profile.resume_filename else 'required' }}>
+              <div class="form-text">{% if current_user.seeker_profile.resume_filename %}Leave empty to use the resume from your profile.{% else %}Max 5 MB.{% endif %}</div></div>
+            <button class="btn btn-accent w-100" type="submit"><i class="fa-solid fa-paper-plane me-2"></i>Submit application</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('jobs.toggle_save', job_id=job.id) }}" class="save-form mt-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-soft w-100 {{ 'saved' if job.id in saved_ids }}" type="submit"><i class="{{ 'fa-solid' if job.id in saved_ids else 'fa-regular' }} fa-bookmark me-2"></i>Save job</button></form>
+      {% elif current_user.is_authenticated %}
+        {% if owner %}<a class="btn btn-accent w-100 mb-2" href="{{ url_for('employer.edit_job', job_id=job.id) }}">Edit this job</a>
+          <a class="btn btn-soft w-100" href="{{ url_for('employer.applications', job=job.id) }}">View applicants ({{ job.applications_count }})</a>
+        {% else %}<p class="text-muted mb-0">Only job seeker accounts can apply for jobs.</p>{% endif %}
+      {% else %}
+        <h5>Interested in this job?</h5><p class="text-muted">Log in or create a free account to apply and save jobs.</p>
+        <a class="btn btn-accent w-100 mb-2" href="{{ url_for('auth.login', next=request.path) }}">Log in to apply</a>
+        <a class="btn btn-soft w-100" href="{{ url_for('auth.register') }}">Create account</a>
+      {% endif %}
+    </div>
+    <div class="card-jc">
+      <h6>About {{ job.company.name }}</h6>
+      <p class="text-muted small">{{ (job.company.description or 'No company description provided yet.')|truncate(180) }}</p>
+      <a class="btn btn-outline-accent btn-sm" href="{{ url_for('jobs.company', company_id=job.company.id) }}">View company profile</a>
+    </div>
+  </div></div>
+</div></div></section>
+{% endblock %}

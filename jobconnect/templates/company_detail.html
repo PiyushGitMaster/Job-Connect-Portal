@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import job_card, logo, empty with context %}
+{% block title %}{{ company.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container d-flex gap-3 align-items-center flex-wrap">
+  {{ logo(company, 80) }}
+  <div><h1 class="mb-1">{{ company.name }}</h1>
+    <p>{% if company.industry %}{{ company.industry }} &middot; {% endif %}{% if company.location %}{{ company.location }} &middot; {% endif %}{% if company.size %}{{ company.size }} employees{% endif %}</p></div>
+</div></div>
+<section class="section pt-4"><div class="container"><div class="row g-4">
+  <div class="col-lg-4"><div class="card-jc">
+    <h5>About the company</h5>
+    <p class="text-muted job-desc">{{ company.description or 'This company has not added a description yet.' }}</p>
+    {% if company.website %}<a class="btn btn-outline-accent btn-sm" href="{{ company.website }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe me-2"></i>Visit website</a>{% endif %}
+  </div></div>
+  <div class="col-lg-8">
+    <h5 class="mb-3">Open positions ({{ jobs|length }})</h5>
+    {% if jobs %}<div class="row g-3">{% for j in jobs %}<div class="col-md-6">{{ job_card(j, saved_ids) }}</div>{% endfor %}</div>
+    {% else %}<div class="card-jc">{{ empty('fa-briefcase','No open positions','This company has no active jobs right now.') }}</div>{% endif %}
+  </div>
+</div></div></section>
+{% endblock %}

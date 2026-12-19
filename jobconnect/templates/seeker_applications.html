@@ -1,0 +1,34 @@
+{% extends "dash_base.html" %}
+{% from "_macros.html" import logo, status_badge, empty with context %}
+{% block title %}My Applications{% endblock %}
+{% block dash_title %}My Applications{% endblock %}
+{% block dash_content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-sm {{ 'btn-navy' if not status else 'btn-soft' }}" href="{{ url_for('seeker.applications') }}">All ({{ total }})</a>
+  {% for s in STATUSES %}<a class="btn btn-sm {{ 'btn-navy' if status == s else 'btn-soft' }}" href="{{ url_for('seeker.applications', status=s) }}">{{ s }} ({{ counts[s] }})</a>{% endfor %}
+</div>
+<div class="card-jc">
+{% if apps %}
+<div class="table-responsive"><table class="table table-jc">
+  <thead><tr><th>Job</th><th>Location</th><th>Applied</th><th>Status</th><th>Resume</th><th class="text-end">Action</th></tr></thead>
+  <tbody>{% for a in apps %}<tr>
+    <td><div class="d-flex align-items-center gap-2">{{ logo(a.job.company, 40) }}<div><a class="fw-semibold" href="{{ url_for('jobs.details', job_id=a.job.id) }}">{{ a.job.title }}</a><div class="meta">{{ a.job.company.name }}</div></div></div></td>
+    <td class="meta">{{ a.job.location }}</td>
+    <td class="meta">{{ a.applied_at|dt }}</td>
+    <td>{{ status_badge(a.status) }}</td>
+    <td><a class="btn btn-sm btn-soft" target="_blank" href="{{ url_for('main.uploaded_file', folder='resumes', filename=a.resume_filename) }}"><i class="fa-solid fa-file-pdf text-danger"></i></a></td>
+    <td class="text-end">
+      <button class="btn btn-sm btn-soft" type="button" data-bs-toggle="modal" data-bs-target="#cl{{ a.id }}">Cover letter</button>
+      <form class="d-inline" method="post" action="{{ url_for('seeker.withdraw', app_id=a.id) }}" data-confirm="Withdraw your application for '{{ a.job.title }}'?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-danger" type="submit">Withdraw</button></form>
+    </td></tr>{% endfor %}</tbody>
+</table></div>
+{% for a in apps %}
+<div class="modal fade" id="cl{{ a.id }}" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="border-radius:16px">
+  <div class="modal-header"><h5 class="modal-title">Cover letter - {{ a.job.title }}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body job-desc">{{ a.cover_letter }}</div></div></div></div>
+{% endfor %}
+{% else %}{{ empty('fa-file-circle-plus','No applications found','Applications you submit will appear here.', url_for('jobs.browse'), 'Browse jobs') }}{% endif %}
+</div>
+{% endblock %}

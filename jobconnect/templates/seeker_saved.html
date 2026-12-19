@@ -1,0 +1,9 @@
+{% extends "dash_base.html" %}
+{% from "_macros.html" import job_card, empty with context %}
+{% block title %}Saved Jobs{% endblock %}
+{% block dash_title %}Saved Jobs{% endblock %}
+{% block dash_content %}
+{% if jobs %}
+<div class="row g-4">{% for j in jobs %}<div class="col-md-6 col-xl-4 job-col">{{ job_card(j, saved_ids, true) }}</div>{% endfor %}</div>
+{% else %}<div class="card-jc">{{ empty('fa-bookmark','No saved jobs','Tap the bookmark icon on any job to save it for later.', url_for('jobs.browse'), 'Browse jobs') }}</div>{% endif %}
+{% endblock %}

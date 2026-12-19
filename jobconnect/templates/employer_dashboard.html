@@ -1,0 +1,32 @@
+{% extends "dash_base.html" %}
+{% from "_macros.html" import logo, status_badge, empty with context %}
+{% block title %}Employer Dashboard{% endblock %}
+{% block dash_title %}{{ company.name }}{% endblock %}
+{% block dash_actions %}<a class="btn btn-accent" href="{{ url_for('employer.post_job') }}"><i class="fa-solid fa-plus me-2"></i>Post a job</a>{% endblock %}
+{% block dash_content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-ico g1"><i class="fa-solid fa-briefcase"></i></div><div><div class="v">{{ stats.jobs }}</div><div class="l">Active jobs</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-ico g2"><i class="fa-solid fa-users"></i></div><div><div class="v">{{ stats.total }}</div><div class="l">Total applicants</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-ico g4"><i class="fa-solid fa-hourglass-half"></i></div><div><div class="v">{{ stats.pending }}</div><div class="l">Pending review</div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-ico g3"><i class="fa-solid fa-user-check"></i></div><div><div class="v">{{ stats.shortlisted }}</div><div class="l">Shortlisted</div></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-8"><div class="card-jc">
+    <div class="d-flex justify-content-between mb-3"><h5 class="mb-0">Recent applicants</h5><a class="small fw-semibold" href="{{ url_for('employer.applications') }}">Manage all</a></div>
+    {% if recent %}<div class="table-responsive"><table class="table table-jc">
+      <thead><tr><th>Candidate</th><th>Job</th><th>Applied</th><th>Status</th></tr></thead>
+      <tbody>{% for a in recent %}<tr>
+        <td><div class="fw-semibold">{{ a.seeker.user.name }}</div><div class="meta">{{ a.seeker.headline or '' }}</div></td>
+        <td>{{ a.job.title }}</td><td class="meta">{{ a.applied_at|timeago }}</td><td>{{ status_badge(a.status) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}{{ empty('fa-users','No applicants yet','Applications will appear here as candidates apply.', url_for('employer.post_job'), 'Post a job') }}{% endif %}
+  </div></div>
+  <div class="col-xl-4"><div class="card-jc">
+    <h5>Top jobs by applicants</h5>
+    {% for j in top_jobs %}<div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+      <a href="{{ url_for('employer.applications', job=j.id) }}" class="fw-semibold text-truncate me-2">{{ j.title }}</a><span class="tag purple">{{ j.applications_count }}</span></div>
+    {% else %}<p class="text-muted small mb-0">You have not posted any jobs yet.</p>{% endfor %}
+    <a class="btn btn-soft w-100 mt-3" href="{{ url_for('employer.company') }}"><i class="fa-solid fa-building me-2"></i>Edit company profile</a>
+  </div></div>
+</div>
+{% endblock %}

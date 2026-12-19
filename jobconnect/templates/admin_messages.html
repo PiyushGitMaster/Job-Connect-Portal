@@ -1,0 +1,15 @@
+{% extends "dash_base.html" %}
+{% from "_macros.html" import empty with context %}
+{% block title %}Messages{% endblock %}
+{% block dash_title %}Contact Messages{% endblock %}
+{% block dash_content %}
+{% for m in messages %}
+<div class="card-jc mb-3">
+  <div class="d-flex justify-content-between flex-wrap gap-2">
+    <div><div class="fw-bold">{{ m.subject }}</div><div class="meta">{{ m.name }} &middot; <a href="mailto:{{ m.email }}">{{ m.email }}</a> &middot; {{ m.created_at|timeago }}</div></div>
+    <form method="post" action="{{ url_for('admin.delete_message', msg_id=m.id) }}" data-confirm="Delete this message?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form>
+  </div>
+  <p class="mt-3 mb-0 job-desc">{{ m.message }}</p>
+</div>
+{% else %}<div class="card-jc">{{ empty('fa-envelope-open','No messages','Messages sent from the Contact Us page will appear here.') }}</div>{% endfor %}
+{% endblock %}

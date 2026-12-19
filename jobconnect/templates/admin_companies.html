@@ -1,0 +1,18 @@
+{% extends "dash_base.html" %}
+{% from "_macros.html" import logo, empty with context %}
+{% block title %}Manage Companies{% endblock %}
+{% block dash_title %}Companies{% endblock %}
+{% block dash_content %}
+<div class="card-jc">
+{% if companies %}<div class="table-responsive"><table class="table table-jc">
+  <thead><tr><th>Company</th><th>Owner</th><th>Industry</th><th>Jobs</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>{% for c in companies %}<tr>
+    <td><div class="d-flex align-items-center gap-2">{{ logo(c, 40) }}<div><a class="fw-semibold" href="{{ url_for('jobs.company', company_id=c.id) }}">{{ c.name }}</a><div class="meta">{{ c.location or '' }}</div></div></div></td>
+    <td><div>{{ c.employer.user.name }}</div><div class="meta">{{ c.employer.user.email }}</div></td>
+    <td class="meta">{{ c.industry or '—' }}</td><td>{{ c.jobs|length }}</td>
+    <td class="text-end"><form class="d-inline" method="post" action="{{ url_for('admin.delete_company', company_id=c.id) }}" data-confirm="Delete '{{ c.name }}' and all of its job posts?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash me-1"></i>Delete</button></form></td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}{{ empty('fa-building','No companies','Companies appear when employers register.') }}{% endif %}
+</div>
+{% endblock %}

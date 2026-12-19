@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}About Us{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>About JobConnect</h1><p>Connecting Talent with Opportunities.</p></div></div>
+<section class="section">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <h2 class="section-title">Our mission</h2>
+        <p class="text-muted fs-5">JobConnect makes hiring and job hunting simple, transparent and human. We give job seekers a clean way to discover roles and track applications, and give employers the tools to find and manage great candidates.</p>
+        <p class="text-muted">Whether you are a fresher looking for your first internship, a professional ready for the next step, or a company building a team, JobConnect is designed to save you time.</p>
+        <a class="btn btn-accent" href="{{ url_for('jobs.browse') }}">Explore jobs</a>
+      </div>
+      <div class="col-lg-6"><div class="row g-3">
+        <div class="col-4"><div class="stat-card flex-column text-center"><div class="v">{{ jobs }}</div><div class="l">Jobs posted</div></div></div>
+        <div class="col-4"><div class="stat-card flex-column text-center"><div class="v">{{ companies }}</div><div class="l">Companies</div></div></div>
+        <div class="col-4"><div class="stat-card flex-column text-center"><div class="v">{{ seekers }}</div><div class="l">Job seekers</div></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+<section class="section alt">
+  <div class="container">
+    <div class="text-center mb-4"><h2 class="section-title">What we stand for</h2></div>
+    <div class="row g-4">
+      {% for ic, t, d in [('fa-shield-halved','Trust & Security','Passwords are hashed, uploads are validated and every dashboard is role-protected.'),('fa-bolt','Speed','Search, filter and apply in seconds with a fast, distraction-free experience.'),('fa-people-group','For Everyone','Dedicated experiences for job seekers, employers and administrators.')] %}
+      <div class="col-md-4"><div class="card-jc h-100 text-center"><div class="cat-ico"><i class="fa-solid {{ ic }}"></i></div><h5>{{ t }}</h5><p class="text-muted mb-0">{{ d }}</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

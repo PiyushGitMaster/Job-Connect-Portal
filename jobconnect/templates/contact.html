@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Contact Us{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>Contact Us</h1><p>Questions, feedback or partnership ideas? We'd love to hear from you.</p></div></div>
+<section class="section">
+  <div class="container"><div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card-jc mb-3 d-flex gap-3"><div class="cat-ico mb-0"><i class="fa-solid fa-envelope"></i></div><div><div class="fw-bold">Email</div><div class="text-muted">support@jobconnect.com</div></div></div>
+      <div class="card-jc mb-3 d-flex gap-3"><div class="cat-ico mb-0"><i class="fa-solid fa-phone"></i></div><div><div class="fw-bold">Phone</div><div class="text-muted">+91 98765 43210</div></div></div>
+      <div class="card-jc d-flex gap-3"><div class="cat-ico mb-0"><i class="fa-solid fa-location-dot"></i></div><div><div class="fw-bold">Office</div><div class="text-muted">Innovation Park, Bengaluru, India</div></div></div>
+    </div>
+    <div class="col-lg-7">
+      <form method="post" class="card-jc">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Your name</label><input class="form-control" name="name" required maxlength="100" value="{{ form.get('name', current_user.name if current_user.is_authenticated else '') }}"></div>
+          <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required value="{{ form.get('email', current_user.email if current_user.is_authenticated else '') }}"></div>
+          <div class="col-12"><label class="form-label">Subject</label><input class="form-control" name="subject" required maxlength="150" value="{{ form.get('subject', '') }}"></div>
+          <div class="col-12"><label class="form-label">Message</label><textarea class="form-control" name="message" rows="5" required minlength="10">{{ form.get('message', '') }}</textarea></div>
+          <div class="col-12"><button class="btn btn-accent px-4" type="submit"><i class="fa-solid fa-paper-plane me-2"></i>Send message</button></div>
+        </div>
+      </form>
+    </div>
+  </div></div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "dash_base.html" %}
+{% from "_macros.html" import pager, empty with context %}
+{% block title %}Manage Jobs{% endblock %}
+{% block dash_title %}Job Listings{% endblock %}
+{% block dash_content %}
+<form class="card-jc mb-3 row g-2" method="get">
+  <div class="col-md-9"><input class="form-control" name="q" placeholder="Search by job title or company" value="{{ q }}"></div>
+  <div class="col-md-3"><button class="btn btn-navy w-100" type="submit">Search</button></div>
+</form>
+<div class="card-jc">
+{% if pagination.items %}<div class="table-responsive"><table class="table table-jc">
+  <thead><tr><th>Job</th><th>Company</th><th>Posted</th><th>Applicants</th><th>Flags</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>{% for j in pagination.items %}<tr>
+    <td><a class="fw-semibold" href="{{ url_for('jobs.details', job_id=j.id) }}">{{ j.title }}</a><div class="meta">{{ j.category }} &middot; {{ j.job_type }}</div></td>
+    <td>{{ j.company.name }}</td><td class="meta">{{ j.created_at|dt }}</td><td>{{ j.applications_count }}</td>
+    <td>{% if j.featured %}<span class="tag purple">Featured</span>{% endif %} {% if not j.is_active %}<span class="badge-status status-rejected">Hidden</span>{% endif %}</td>
+    <td class="text-end text-nowrap">
+      <form class="d-inline" method="post" action="{{ url_for('admin.feature_job', job_id=j.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-soft" title="Toggle featured"><i class="fa-solid fa-star"></i></button></form>
+      <form class="d-inline" method="post" action="{{ url_for('admin.toggle_job', job_id=j.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-soft" title="Show / hide"><i class="fa-solid {{ 'fa-eye-slash' if j.is_active else 'fa-eye' }}"></i></button></form>
+      <form class="d-inline" method="post" action="{{ url_for('admin.delete_job', job_id=j.id) }}" data-confirm="Delete '{{ j.title }}' permanently?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form>
+    </td></tr>{% endfor %}</tbody>
+</table></div>{{ pager(pagination, 'admin.jobs', args) }}
+{% else %}{{ empty('fa-briefcase','No jobs found','There are no job listings matching your search.') }}{% endif %}
+</div>
+{% endblock %}

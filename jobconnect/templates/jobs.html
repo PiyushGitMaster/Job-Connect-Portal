@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import job_card, empty, pager with context %}
+{% block title %}Browse Jobs{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>Browse Jobs</h1><p>{{ pagination.total }} job{{ '' if pagination.total == 1 else 's' }} found</p></div></div>
+<section class="section pt-4">
+  <div class="container"><div class="row g-4">
+    <div class="col-lg-3">
+      <form class="card-jc filter-card" method="get" action="{{ url_for('jobs.browse') }}">
+        <h6 class="mb-3"><i class="fa-solid fa-sliders me-2 text-muted"></i>Filters</h6>
+        <div class="mb-3"><label class="form-label">Keyword / company</label><input class="form-control" name="q" value="{{ f.q }}" placeholder="e.g. Python, TechNova"></div>
+        <div class="mb-3"><label class="form-label">Location</label><input class="form-control" name="location" value="{{ f.location }}" placeholder="City or country"></div>
+        <div class="mb-3"><label class="form-label">Category</label>
+          <select class="form-select" name="category"><option value="">All categories</option>
+          {% for c in CATEGORIES %}<option value="{{ c }}" {{ 'selected' if f.category == c }}>{{ c }}</option>{% endfor %}</select></div>
+        <div class="mb-3"><label class="form-label">Job type</label>
+          <select class="form-select" name="job_type"><option value="">All types</option>
+          {% for t in JOB_TYPES %}<option {{ 'selected' if f.job_type == t }}>{{ t }}</option>{% endfor %}</select></div>
+        <div class="mb-3"><label class="form-label">Salary range ({{ CURRENCY }} / year)</label>
+          <div class="d-flex gap-2"><input class="form-control" type="number" min="0" name="min_salary" placeholder="Min" value="{{ f.min_salary }}"><input class="form-control" type="number" min="0" name="max_salary" placeholder="Max" value="{{ f.max_salary }}"></div></div>
+        <div class="mb-4"><label class="form-label">Sort by</label>
+          <select class="form-select" name="sort"><option value="newest" {{ 'selected' if f.sort != 'oldest' }}>Newest first</option><option value="oldest" {{ 'selected' if f.sort == 'oldest' }}>Oldest first</option></select></div>
+        <button class="btn btn-accent w-100 mb-2" type="submit"><i class="fa-solid fa-magnifying-glass me-2"></i>Apply filters</button>
+        <a class="btn btn-soft w-100" href="{{ url_for('jobs.browse') }}">Clear all</a>
+      </form>
+    </div>
+    <div class="col-lg-9">
+      {% if pagination.items %}
+      <div class="row g-4">{% for job in pagination.items %}<div class="col-md-6 col-xl-4">{{ job_card(job, saved_ids) }}</div>{% endfor %}</div>
+      {{ pager(pagination, 'jobs.browse', args) }}
+      {% else %}
+      <div class="card-jc">{{ empty('fa-magnifying-glass','No jobs match your search','Try different keywords or clear some filters.', url_for('jobs.browse'), 'Clear filters') }}</div>
+      {% endif %}
+
+      <div class="mt-5" id="external-jobs" data-url="{{ url_for('jobs.external', q=f.q) }}">
+        <h4 class="mb-1"><i class="fa-solid fa-globe me-2 text-muted"></i>More remote jobs from around the web</h4>
+        <p class="text-muted small">Optional listings from the Remotive API. They open on the partner site.</p>
+        <div class="row g-4" id="external-list"><div class="col-12 text-center py-4"><div class="spinner-ring mx-auto"></div></div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+{% endblock %}
